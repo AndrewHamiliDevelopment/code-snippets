@@ -1,6 +1,6 @@
 services:
   localstack:
-    image: localstack/localstack:3
+    image: localstack/localstack:latest
     container_name: iota-localstack
     ports:
       - "4566:4566"       # LocalStack unified gateway
@@ -10,6 +10,7 @@ services:
       - AWS_ACCESS_KEY_ID=test
       - AWS_SECRET_ACCESS_KEY=test
       - DEBUG=0
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
     volumes:
       - ./localstack/init:/etc/localstack/init/ready.d   # auto-runs on startup
       - localstack-data:/var/lib/localstack
