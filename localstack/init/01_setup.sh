@@ -10,6 +10,9 @@ ACCOUNT_ID="000000000000"   # LocalStack default
 
 AWS="aws --endpoint-url=$ENDPOINT --region=$REGION"
 
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
 echo "==> Creating S3 buckets..."
 for bucket in \
   iota-raw-landing-bucket \
@@ -24,8 +27,10 @@ for bucket in \
 done
 
 echo "==> Uploading sample config files to iota-config-bucket..."
-$AWS s3 cp /dev/stdin "s3://iota-config-bucket/config/aeris/format.json" \
-  --content-type application/json <<'JSON'
+FORMAT_CONFIG_FILE="$TMP_DIR/format.json"
+FIELD_MAPPING_FILE="$TMP_DIR/field-mapping.json"
+
+cat > "$FORMAT_CONFIG_FILE" <<'JSON'
 {
   "file_type": "CSV",
   "delimiter": ",",
@@ -34,8 +39,7 @@ $AWS s3 cp /dev/stdin "s3://iota-config-bucket/config/aeris/format.json" \
 }
 JSON
 
-$AWS s3 cp /dev/stdin "s3://iota-config-bucket/config/aeris/field-mapping.json" \
-  --content-type application/json <<'JSON'
+cat > "$FIELD_MAPPING_FILE" <<'JSON'
 {
   "FA_No":         "accountNumber",
   "Amount":        "amount",
@@ -43,6 +47,12 @@ $AWS s3 cp /dev/stdin "s3://iota-config-bucket/config/aeris/field-mapping.json" 
   "ChargeType":    "chargeType"
 }
 JSON
+
+$AWS s3 cp "$FORMAT_CONFIG_FILE" "s3://iota-config-bucket/config/aeris/format.json" \
+  --content-type application/json
+
+$AWS s3 cp "$FIELD_MAPPING_FILE" "s3://iota-config-bucket/config/aeris/field-mapping.json" \
+  --content-type application/json
 
 echo "==> Creating SQS DLQ..."
 $AWS sqs create-queue \
