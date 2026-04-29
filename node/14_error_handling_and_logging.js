@@ -4,6 +4,8 @@
  * Uses: built-in 'fs' module. No npm install needed.
  */
 
+require('./load-env');
+
 const fs = require('fs');
 const path = require('path');
 

@@ -7,6 +7,8 @@
  * return transient errors.
  */
 
+require('./load-env');
+
 /**
  * Execute an async function with exponential backoff on failure.
  *

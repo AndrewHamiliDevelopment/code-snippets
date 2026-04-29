@@ -6,6 +6,8 @@
  * Uses SOAP 1.1 over HTTPS via a PrivateLink endpoint.
  */
 
+require('./load-env');
+
 const axios = require('axios');
 
 const MYBSS_SOAP_URL  = 'https://mybss-api.private/soap/ChargeService';

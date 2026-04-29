@@ -10,6 +10,8 @@
  *   4. Return output for the next Step Function state
  */
 
+require('./load-env');
+
 // These would be required at the top of a real Lambda file.
 // const { S3Client, GetObjectCommand } = require('@aws-sdk/client-s3');
 

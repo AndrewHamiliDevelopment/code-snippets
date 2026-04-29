@@ -9,6 +9,8 @@
  * API calls within the same Lambda container lifetime.
  */
 
+require('./load-env');
+
 const { SecretsManagerClient, GetSecretValueCommand } = require('@aws-sdk/client-secrets-manager');
 
 const client = new SecretsManagerClient({ region: 'ap-southeast-1' });

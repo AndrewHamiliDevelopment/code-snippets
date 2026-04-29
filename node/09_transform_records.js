@@ -4,6 +4,8 @@
  * Uses: pure JavaScript — no npm install needed.
  */
 
+require('./load-env');
+
 function normalizeCustomerRecord(row) {
   const name = (row.Name || '').trim();
   return {

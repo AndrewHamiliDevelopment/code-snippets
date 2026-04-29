@@ -6,6 +6,8 @@
  * ssh2-sftp-client is the standard SFTP library in Node.js.
  */
 
+require('./load-env');
+
 const SftpClient = require('ssh2-sftp-client');
 
 async function getSftpClient(host, port, username, password) {

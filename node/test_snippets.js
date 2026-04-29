@@ -11,6 +11,8 @@
 
 'use strict';
 
+require('./load-env');
+
 const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const path   = require('node:path');

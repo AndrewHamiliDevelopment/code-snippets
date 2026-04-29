@@ -10,6 +10,8 @@
  *   3. Billing load completed
  */
 
+require('./load-env');
+
 const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
 
 const ses        = new SESClient({ region: 'ap-southeast-1' });

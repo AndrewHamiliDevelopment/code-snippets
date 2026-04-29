@@ -6,6 +6,8 @@
  * Used when format.json says file_type = "CSV" (M360, RCS/RBM sources).
  */
 
+require('./load-env');
+
 /**
  * Parse a CSV string using the fields declared in format.json.
  * Only retains columns listed in config.fields; extra columns are ignored.

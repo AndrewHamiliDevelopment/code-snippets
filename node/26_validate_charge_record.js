@@ -11,6 +11,8 @@
  *  5. No duplicate references in this batch
  */
 
+require('./load-env');
+
 const REQUIRED_FIELDS = ['FA_No', 'ChargeType', 'Amount', 'EffectiveDate'];
 const DATE_REGEX      = /^\d{4}-\d{2}-\d{2}$/;
 

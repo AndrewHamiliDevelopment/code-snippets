@@ -4,6 +4,8 @@
  * Uses: pure JavaScript — no npm install needed.
  */
 
+require('./load-env');
+
 /**
  * Generator that yields successive chunks of the given size.
  * @param {any[]} items

@@ -6,6 +6,8 @@
  * The D4 payload requires effectiveDate as a Unix timestamp (integer seconds).
  */
 
+require('./load-env');
+
 /** Convert a YYYY-MM-DD date string to a UTC Unix timestamp. */
 function dateStrToUnix(dateStr) {
   const dt = new Date(dateStr + 'T00:00:00Z');

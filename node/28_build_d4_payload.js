@@ -13,6 +13,8 @@
  *   businessEntity = 0, serviceReceiverType = B, amountCurrency = PHP
  */
 
+require('./load-env');
+
 const D4_STATIC_FIELDS = {
   chargeType:          'DBT',
   chargeOrigin:        'ML',

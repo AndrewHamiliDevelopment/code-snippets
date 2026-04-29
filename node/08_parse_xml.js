@@ -6,6 +6,8 @@
  * fast-xml-parser is the standard choice in the Node.js ecosystem.
  */
 
+require('./load-env');
+
 const fs = require('fs');
 const { XMLParser } = require('fast-xml-parser');
 

@@ -7,6 +7,8 @@
  * consider: npm install csv-parse
  */
 
+require('./load-env');
+
 const fs = require('fs');
 
 /**

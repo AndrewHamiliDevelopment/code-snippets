@@ -135,23 +135,12 @@ python 20_s3_read_and_write.py
 ```bash
 cd node/
 
-# Install dependencies (one-time setup, Node 18+ required)
+# Install dependencies, including dotenv support for .env.localstack
 npm install
 
-# Point AWS SDK at LocalStack (set in your shell before running)
-export AWS_ACCESS_KEY_ID=test
-export AWS_SECRET_ACCESS_KEY=test
-export AWS_DEFAULT_REGION=ap-southeast-1
-export AWS_ENDPOINT_URL=http://localhost:4566
-
 # Run any Part 2 snippet
+# Each Node snippet auto-loads ../.env.localstack via dotenv.
 node 20_s3_read_and_write.js
-```
-
-Or load all variables at once from `.env.localstack`:
-
-```bash
-export $(grep -v '^#' .env.localstack | xargs)
 ```
 
 ### Inspect resources with AWS CLI

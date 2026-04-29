@@ -4,6 +4,8 @@
  * Uses: built-in 'fs' module.
  */
 
+require('./load-env');
+
 const fs = require('fs');
 
 function parseJson(filePath) {

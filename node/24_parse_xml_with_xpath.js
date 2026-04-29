@@ -6,6 +6,8 @@
  * Used when format.json says file_type = "XML" (AERIS invoice XML, OGW).
  */
 
+require('./load-env');
+
 const { XMLParser } = require('fast-xml-parser');
 
 /**

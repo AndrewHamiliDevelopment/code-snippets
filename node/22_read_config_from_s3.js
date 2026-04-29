@@ -5,6 +5,8 @@
  * Requires: npm install @aws-sdk/client-s3
  */
 
+require('./load-env');
+
 const { S3Client, GetObjectCommand } = require('@aws-sdk/client-s3');
 
 const s3 = new S3Client({ region: 'ap-southeast-1' });

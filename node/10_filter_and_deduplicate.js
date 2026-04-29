@@ -4,6 +4,8 @@
  * Uses: pure JavaScript — no npm install needed.
  */
 
+require('./load-env');
+
 function filterValidAge(rows, minAge = 18) {
   return rows.filter(row => parseInt(row.age, 10) >= minAge);
 }

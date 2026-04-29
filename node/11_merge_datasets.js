@@ -4,6 +4,8 @@
  * Uses: pure JavaScript — no npm install needed.
  */
 
+require('./load-env');
+
 /**
  * Returns only rows where leftKey matches rightKey (inner join).
  * Merged row is { ...leftRow, ...rightRow }.

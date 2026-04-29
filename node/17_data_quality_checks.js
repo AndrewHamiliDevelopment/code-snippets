@@ -4,6 +4,8 @@
  * Uses: pure JavaScript — no npm install needed.
  */
 
+require('./load-env');
+
 function checkRequiredFields(rows, requiredFields) {
   const issues = [];
   rows.forEach((row, i) => {

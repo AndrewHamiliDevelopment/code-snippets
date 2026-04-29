@@ -6,6 +6,8 @@
  * better-sqlite3 is synchronous and the most commonly used SQLite library in Node.js.
  */
 
+require('./load-env');
+
 const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');

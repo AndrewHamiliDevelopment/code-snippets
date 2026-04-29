@@ -6,6 +6,8 @@
  * Used when format.json says file_type = "JSON" (M360 JSON, OGW JSON).
  */
 
+require('./load-env');
+
 /**
  * Traverse a nested object using a dot-separated key path.
  * e.g. getNested({ account: { fa_number: "FA-001" } }, "account.fa_number") → "FA-001"

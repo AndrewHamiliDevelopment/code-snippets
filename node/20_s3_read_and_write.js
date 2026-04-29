@@ -6,6 +6,8 @@
  * AWS SDK v3 is the current standard for Node.js Lambda functions.
  */
 
+require('./load-env');
+
 const { S3Client, GetObjectCommand, PutObjectCommand } = require('@aws-sdk/client-s3');
 
 const s3 = new S3Client({ region: 'ap-southeast-1' });

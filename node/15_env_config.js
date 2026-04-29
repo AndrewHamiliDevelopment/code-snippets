@@ -4,6 +4,8 @@
  * Uses: built-in 'process.env' — no npm install needed.
  */
 
+require('./load-env');
+
 function getRequiredEnv(name) {
   const value = process.env[name];
   if (!value) throw new Error(`Missing required environment variable: ${name}`);

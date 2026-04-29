@@ -10,6 +10,8 @@
  * forwards to CloudWatch automatically.
  */
 
+require('./load-env');
+
 /** Supported log levels (matching Python logging). */
 const LEVELS = { DEBUG: 10, INFO: 20, WARN: 30, ERROR: 40 };
 

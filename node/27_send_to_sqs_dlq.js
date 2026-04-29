@@ -5,6 +5,8 @@
  * Requires: npm install @aws-sdk/client-sqs
  */
 
+require('./load-env');
+
 const { SQSClient, SendMessageCommand } = require('@aws-sdk/client-sqs');
 
 const sqs     = new SQSClient({ region: 'ap-southeast-1' });
