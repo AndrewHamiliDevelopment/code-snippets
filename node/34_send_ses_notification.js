@@ -14,8 +14,11 @@ require('./load-env');
 
 const { SESClient, SendEmailCommand } = require('@aws-sdk/client-ses');
 
-const ses        = new SESClient({ region: 'ap-southeast-1' });
-const SENDER     = 'iota-etl-noreply@globe.com.ph';
+const REGION = process.env.AWS_DEFAULT_REGION || 'ap-southeast-1';
+const ENDPOINT = process.env.AWS_ENDPOINT_URL;
+
+const ses        = new SESClient({ region: REGION, ...(ENDPOINT ? { endpoint: ENDPOINT } : {}) });
+const SENDER     = process.env.SES_SENDER || 'etl-alerts@globe.com.ph';
 const RECIPIENTS = (process.env.NOTIFY_EMAILS || 'ops-team@globe.com.ph').split(',');
 
 async function sendEmail(subject, body) {

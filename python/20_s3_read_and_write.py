@@ -9,9 +9,16 @@ Requires: pip install boto3
 """
 
 import json
+import os
 import boto3
 
-s3 = boto3.client("s3")
+REGION = os.getenv("AWS_DEFAULT_REGION", "ap-southeast-1")
+ENDPOINT = os.getenv("AWS_ENDPOINT_URL")
+CONFIG_BUCKET = os.getenv("S3_CONFIG_BUCKET", "iota-config-bucket")
+DROPZONE_BUCKET = os.getenv("S3_DROPZONE_BUCKET", "iota-billing-dropzone")
+CONFIG_SOURCE = os.getenv("CONFIG_SOURCE", "aeris")
+
+s3 = boto3.client("s3", region_name=REGION, endpoint_url=ENDPOINT)
 
 
 # ── Read ────────────────────────────────────────────────────────────────────
@@ -58,16 +65,16 @@ def write_s3_text(bucket: str, key: str, content: str, encoding: str = "utf-8") 
 if __name__ == "__main__":
     # Load a format config the same way the Extract Lambda does.
     config = read_s3_json(
-        bucket="iota-config-bucket",
-        key="config/iota/format.json",
+        bucket=CONFIG_BUCKET,
+        key=f"config/{CONFIG_SOURCE}/format.json",
     )
     print(config)
 
     # Write a D4 payload the same way the Transform Lambda does.
     d4 = [{"accountNumber": "FA-001", "chargeCode": "OTC001", "amount": 500.00}]
     write_s3_json(
-        bucket="iota-billing-drop-zone",
-        key="iota/FA-001/202604.json",
+        bucket=DROPZONE_BUCKET,
+        key=f"{CONFIG_SOURCE}/FA-001/202604.json",
         payload=d4,
     )
     print("D4 payload written to drop zone.")

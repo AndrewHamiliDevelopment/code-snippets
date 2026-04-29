@@ -16,9 +16,9 @@ require('./load-env');
 // const { S3Client, GetObjectCommand } = require('@aws-sdk/client-s3');
 
 const SOURCE       = process.env.SOURCE        || 'iota';        // e.g. iota / aeris / m360
-const CONFIG_BUCKET= process.env.CONFIG_BUCKET || 'iota-config-bucket';
-const RAW_BUCKET   = process.env.RAW_BUCKET    || 'iota-raw-landing';
-const DROP_BUCKET  = process.env.DROP_BUCKET   || 'iota-billing-drop-zone';
+const CONFIG_BUCKET= process.env.S3_CONFIG_BUCKET || 'iota-config-bucket';
+const RAW_BUCKET   = process.env.S3_RAW_BUCKET    || 'iota-raw-landing-bucket';
+const DROP_BUCKET  = process.env.S3_DROPZONE_BUCKET || 'iota-billing-dropzone';
 
 /**
  * Lambda handler — entry point invoked by AWS Lambda or Step Functions.
@@ -71,7 +71,7 @@ exports.handler = async (event, context) => {
 // --- local test ---
 if (require.main === module) {
   const fakeContext = { awsRequestId: 'local-test' };
-  exports.handler({ source: 'iota', s3Key: 'iota/raw/sample.csv', billingMonth: '202604' }, fakeContext)
+  exports.handler({ source: 'aeris', s3Key: 'aeris/raw/sample.csv', billingMonth: '202604' }, fakeContext)
     .then(r => console.log('Result:', r))
     .catch(console.error);
 }

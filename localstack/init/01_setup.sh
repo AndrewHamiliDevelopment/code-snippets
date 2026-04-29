@@ -29,6 +29,8 @@ done
 echo "==> Uploading sample config files to iota-config-bucket..."
 FORMAT_CONFIG_FILE="$TMP_DIR/format.json"
 FIELD_MAPPING_FILE="$TMP_DIR/field-mapping.json"
+CHARGECODE_MAP_FILE="$TMP_DIR/chargecode-map.json"
+FA_MSISDN_FILE="$TMP_DIR/fa-msisdn.json"
 
 cat > "$FORMAT_CONFIG_FILE" <<'JSON'
 {
@@ -48,10 +50,31 @@ cat > "$FIELD_MAPPING_FILE" <<'JSON'
 }
 JSON
 
+cat > "$CHARGECODE_MAP_FILE" <<'JSON'
+{
+  "DATA_CHARGE": "OTC001",
+  "SMS_CHARGE": "OTC002",
+  "VOICE_CHARGE": "OTC003"
+}
+JSON
+
+cat > "$FA_MSISDN_FILE" <<'JSON'
+{
+  "FA-001": "09171234567",
+  "FA-002": "09181234567"
+}
+JSON
+
 $AWS s3 cp "$FORMAT_CONFIG_FILE" "s3://iota-config-bucket/config/aeris/format.json" \
   --content-type application/json
 
 $AWS s3 cp "$FIELD_MAPPING_FILE" "s3://iota-config-bucket/config/aeris/field-mapping.json" \
+  --content-type application/json
+
+$AWS s3 cp "$CHARGECODE_MAP_FILE" "s3://iota-config-bucket/config/aeris/chargecode-map.json" \
+  --content-type application/json
+
+$AWS s3 cp "$FA_MSISDN_FILE" "s3://iota-config-bucket/config/aeris/fa-msisdn.json" \
   --content-type application/json
 
 echo "==> Creating SQS DLQ..."

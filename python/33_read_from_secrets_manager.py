@@ -7,10 +7,14 @@ Requires: pip install boto3
 """
 
 import json
+import os
 import boto3
 from functools import lru_cache
 
-secretsmanager = boto3.client("secretsmanager")
+REGION = os.getenv("AWS_DEFAULT_REGION", "ap-southeast-1")
+ENDPOINT = os.getenv("AWS_ENDPOINT_URL")
+
+secretsmanager = boto3.client("secretsmanager", region_name=REGION, endpoint_url=ENDPOINT)
 
 
 @lru_cache(maxsize=None)
@@ -37,8 +41,7 @@ def get_sftp_credentials() -> dict:
     Load AERIS SFTP credentials.
     Secret name is read from environment variable to keep it configurable.
     """
-    import os
-    secret_name = os.environ.get("AERIS_SFTP_SECRET", "iota/aeris/sftp-credentials")
+    secret_name = os.environ.get("SECRET_SFTP", "iota/sftp-credentials")
     secret = get_secret(secret_name)
     return {
         "host":     secret["host"],
@@ -52,8 +55,7 @@ def get_mybss_api_key() -> str:
     """
     Load the MyBSS CreateCharge API key.
     """
-    import os
-    secret_name = os.environ.get("MYBSS_API_SECRET", "iota/mybss/api-key")
+    secret_name = os.environ.get("SECRET_MYBSS", "iota/mybss-api-key")
     secret = get_secret(secret_name)
     return secret["api_key"]
 

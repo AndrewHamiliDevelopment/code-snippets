@@ -8,11 +8,15 @@ Requires: pip install boto3
 SES sender address must be verified in AWS SES.
 """
 
+import os
 import boto3
 
-ses = boto3.client("ses")
+REGION = os.getenv("AWS_DEFAULT_REGION", "ap-southeast-1")
+ENDPOINT = os.getenv("AWS_ENDPOINT_URL")
 
-SENDER = "etl-alerts@globe.com.ph"
+ses = boto3.client("ses", region_name=REGION, endpoint_url=ENDPOINT)
+
+SENDER = os.getenv("SES_SENDER", "etl-alerts@globe.com.ph")
 
 
 def send_etl_start_notification(

@@ -8,11 +8,14 @@ Requires: pip install boto3
 """
 
 import json
+import os
 import boto3
 
-sqs = boto3.client("sqs")
+REGION = os.getenv("AWS_DEFAULT_REGION", "ap-southeast-1")
+ENDPOINT = os.getenv("AWS_ENDPOINT_URL")
+DLQ_URL = os.getenv("SQS_DLQ_URL")
 
-DLQ_URL = "https://sqs.ap-southeast-1.amazonaws.com/123456789012/iota-etl-dlq"
+sqs = boto3.client("sqs", region_name=REGION, endpoint_url=ENDPOINT)
 
 
 def send_to_dlq(
@@ -64,6 +67,9 @@ def send_batch_to_dlq(
 
 
 if __name__ == "__main__":
+    if not DLQ_URL:
+        raise RuntimeError("Missing SQS_DLQ_URL environment variable.")
+
     rejected = [
         {
             "FA_No": "FA-999",
@@ -71,5 +77,6 @@ if __name__ == "__main__":
             "rejection_reasons": ["FA_No not found in FA-MSISDN lookup: FA-999"],
         }
     ]
-    count = send_batch_to_dlq(DLQ_URL, rejected, source="iota")
+    source = os.getenv("SOURCE", "aeris")
+    count = send_batch_to_dlq(DLQ_URL, rejected, source=source)
     print(f"Sent {count} record(s) to DLQ.")

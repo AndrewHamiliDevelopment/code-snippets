@@ -11,10 +11,14 @@ and what each one looks like.
 """
 
 import json
+import os
 import boto3
 
-s3 = boto3.client("s3")
-CONFIG_BUCKET = "iota-config-bucket"
+REGION = os.getenv("AWS_DEFAULT_REGION", "ap-southeast-1")
+ENDPOINT = os.getenv("AWS_ENDPOINT_URL")
+CONFIG_BUCKET = os.getenv("S3_CONFIG_BUCKET", "iota-config-bucket")
+
+s3 = boto3.client("s3", region_name=REGION, endpoint_url=ENDPOINT)
 
 
 def load_format_config(source: str) -> dict:
@@ -55,7 +59,11 @@ def load_chargecode_map(source: str) -> dict:
     }
     """
     key = f"config/{source}/chargecode-map.json"
-    return json.loads(s3.get_object(Bucket=CONFIG_BUCKET, Key=key)["Body"].read())
+    try:
+        return json.loads(s3.get_object(Bucket=CONFIG_BUCKET, Key=key)["Body"].read())
+    except s3.exceptions.NoSuchKey:
+        print(f"Optional config not found: {key}. Using default value.")
+        return {}
 
 
 def load_fa_msisdn_lookup(source: str) -> dict:
@@ -67,7 +75,11 @@ def load_fa_msisdn_lookup(source: str) -> dict:
     }
     """
     key = f"config/{source}/fa-msisdn.json"
-    return json.loads(s3.get_object(Bucket=CONFIG_BUCKET, Key=key)["Body"].read())
+    try:
+        return json.loads(s3.get_object(Bucket=CONFIG_BUCKET, Key=key)["Body"].read())
+    except s3.exceptions.NoSuchKey:
+        print(f"Optional config not found: {key}. Using default value.")
+        return {}
 
 
 def load_all_configs(source: str) -> dict:
@@ -81,7 +93,8 @@ def load_all_configs(source: str) -> dict:
 
 
 if __name__ == "__main__":
-    configs = load_all_configs("iota")
+    source = os.getenv("CONFIG_SOURCE", "aeris")
+    configs = load_all_configs(source)
     for name, data in configs.items():
         print(f"--- {name} ---")
         print(json.dumps(data, indent=2))

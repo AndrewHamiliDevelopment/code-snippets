@@ -41,8 +41,8 @@ def handler(event: dict, context) -> dict:
         raise ValueError("Missing 'source' in event payload")
 
     # Read environment variables configured per Lambda.
-    config_bucket = os.environ["CONFIG_BUCKET"]
-    landing_bucket = os.environ["RAW_LANDING_BUCKET"]
+    config_bucket = os.getenv("S3_CONFIG_BUCKET", "iota-config-bucket")
+    landing_bucket = os.getenv("S3_RAW_BUCKET", "iota-raw-landing-bucket")
 
     # ---------- your ETL logic goes here ----------
     result = do_work(source, config_bucket, landing_bucket, event)
@@ -69,8 +69,8 @@ def extract_handler(event: dict, context) -> dict:
     Returns the S3 key of the raw file and format config for the next Lambda.
     """
     source = event["source"]
-    raw_bucket = os.environ["RAW_LANDING_BUCKET"]
-    config_bucket = os.environ["CONFIG_BUCKET"]
+    raw_bucket = os.getenv("S3_RAW_BUCKET", "iota-raw-landing-bucket")
+    config_bucket = os.getenv("S3_CONFIG_BUCKET", "iota-config-bucket")
 
     # In production, resolve the exact key from the S3 PUT event passed in.
     raw_key = event.get("raw_file_key") or f"{source}/raw/latest/charges.csv"
@@ -103,5 +103,5 @@ def parse_validate_handler(event: dict, context) -> dict:
 
 
 if __name__ == "__main__":
-    mock_event = {"source": "iota", "raw_file_key": "iota/raw/202604/charges.csv"}
+    mock_event = {"source": "aeris", "raw_file_key": "aeris/raw/202604/charges.csv"}
     print(extract_handler(mock_event, None))

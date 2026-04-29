@@ -9,8 +9,14 @@ require('./load-env');
 
 const { SQSClient, SendMessageCommand } = require('@aws-sdk/client-sqs');
 
-const sqs     = new SQSClient({ region: 'ap-southeast-1' });
-const DLQ_URL = 'https://sqs.ap-southeast-1.amazonaws.com/123456789012/iota-etl-dlq';
+const REGION = process.env.AWS_DEFAULT_REGION || 'ap-southeast-1';
+const ENDPOINT = process.env.AWS_ENDPOINT_URL;
+const DLQ_URL = process.env.SQS_DLQ_URL;
+
+const sqs = new SQSClient({
+  region: REGION,
+  ...(ENDPOINT ? { endpoint: ENDPOINT } : {}),
+});
 
 /**
  * Send a single rejected record to the DLQ.
@@ -44,13 +50,18 @@ async function sendBatchToDlq(queueUrl, rejectedRecords, source) {
 
 // --- run ---
 async function main() {
+  if (!DLQ_URL) {
+    throw new Error('Missing SQS_DLQ_URL environment variable.');
+  }
+
   const rejected = [{
     FA_No: 'FA-999',
     Amount: '500.00',
     rejectionReasons: ['FA_No not found in FA-MSISDN lookup: FA-999'],
   }];
 
-  const count = await sendBatchToDlq(DLQ_URL, rejected, 'iota');
+  const source = process.env.SOURCE || 'aeris';
+  const count = await sendBatchToDlq(DLQ_URL, rejected, source);
   console.log(`Sent ${count} record(s) to DLQ.`);
 }
 

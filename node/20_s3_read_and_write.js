@@ -10,7 +10,16 @@ require('./load-env');
 
 const { S3Client, GetObjectCommand, PutObjectCommand } = require('@aws-sdk/client-s3');
 
-const s3 = new S3Client({ region: 'ap-southeast-1' });
+const REGION = process.env.AWS_DEFAULT_REGION || 'ap-southeast-1';
+const ENDPOINT = process.env.AWS_ENDPOINT_URL;
+const CONFIG_BUCKET = process.env.S3_CONFIG_BUCKET || 'iota-config-bucket';
+const DROPZONE_BUCKET = process.env.S3_DROPZONE_BUCKET || 'iota-billing-dropzone';
+const CONFIG_SOURCE = process.env.CONFIG_SOURCE || 'aeris';
+
+const s3 = new S3Client({
+  region: REGION,
+  ...(ENDPOINT ? { endpoint: ENDPOINT, forcePathStyle: true } : {}),
+});
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -61,12 +70,12 @@ async function writeS3Text(bucket, key, content, encoding = 'utf8') {
 
 async function main() {
   // Load a format config the same way the Extract Lambda does.
-  const config = await readS3Json('iota-config-bucket', 'config/iota/format.json');
+  const config = await readS3Json(CONFIG_BUCKET, `config/${CONFIG_SOURCE}/format.json`);
   console.log(config);
 
   // Write a D4 payload the same way the Transform Lambda does.
   const d4 = [{ accountNumber: 'FA-001', chargeCode: 'OTC001', amount: 500.00 }];
-  await writeS3Json('iota-billing-drop-zone', 'iota/FA-001/202604.json', d4);
+  await writeS3Json(DROPZONE_BUCKET, `${CONFIG_SOURCE}/FA-001/202604.json`, d4);
   console.log('D4 payload written to drop zone.');
 }
 

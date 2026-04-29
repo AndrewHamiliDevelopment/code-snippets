@@ -9,8 +9,14 @@ require('./load-env');
 
 const { S3Client, GetObjectCommand } = require('@aws-sdk/client-s3');
 
-const s3 = new S3Client({ region: 'ap-southeast-1' });
-const CONFIG_BUCKET = 'iota-config-bucket';
+const REGION = process.env.AWS_DEFAULT_REGION || 'ap-southeast-1';
+const ENDPOINT = process.env.AWS_ENDPOINT_URL;
+const CONFIG_BUCKET = process.env.S3_CONFIG_BUCKET || 'iota-config-bucket';
+
+const s3 = new S3Client({
+  region: REGION,
+  ...(ENDPOINT ? { endpoint: ENDPOINT, forcePathStyle: true } : {}),
+});
 
 async function streamToString(stream) {
   const chunks = [];
@@ -21,6 +27,18 @@ async function streamToString(stream) {
 async function getS3Json(key) {
   const { Body } = await s3.send(new GetObjectCommand({ Bucket: CONFIG_BUCKET, Key: key }));
   return JSON.parse(await streamToString(Body));
+}
+
+async function getS3JsonOptional(key, defaultValue = {}) {
+  try {
+    return await getS3Json(key);
+  } catch (err) {
+    if (err && (err.Code === 'NoSuchKey' || err.name === 'NoSuchKey')) {
+      console.warn(`Optional config not found: ${key}. Using default value.`);
+      return defaultValue;
+    }
+    throw err;
+  }
 }
 
 /**
@@ -44,7 +62,7 @@ async function loadFieldMapping(source) {
  * Example: { "DATA_CHARGE": "OTC001" }
  */
 async function loadChargeCodeMap(source) {
-  return getS3Json(`config/${source}/chargecode-map.json`);
+  return getS3JsonOptional(`config/${source}/chargecode-map.json`, {});
 }
 
 /**
@@ -52,7 +70,7 @@ async function loadChargeCodeMap(source) {
  * Example: { "FA-001": "09171234567" }
  */
 async function loadFaMsisdnLookup(source) {
-  return getS3Json(`config/${source}/fa-msisdn.json`);
+  return getS3JsonOptional(`config/${source}/fa-msisdn.json`, {});
 }
 
 /** Load all four configs in one call. */
@@ -67,7 +85,8 @@ async function loadAllConfigs(source) {
 }
 
 async function main() {
-  const configs = await loadAllConfigs('iota');
+  const source = process.env.CONFIG_SOURCE || 'aeris';
+  const configs = await loadAllConfigs(source);
   for (const [name, data] of Object.entries(configs)) {
     console.log(`--- ${name} ---`);
     console.log(JSON.stringify(data, null, 2));

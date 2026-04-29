@@ -13,7 +13,15 @@ require('./load-env');
 
 const { SecretsManagerClient, GetSecretValueCommand } = require('@aws-sdk/client-secrets-manager');
 
-const client = new SecretsManagerClient({ region: 'ap-southeast-1' });
+const REGION = process.env.AWS_DEFAULT_REGION || 'ap-southeast-1';
+const ENDPOINT = process.env.AWS_ENDPOINT_URL;
+const SFTP_SECRET_NAME = process.env.SECRET_SFTP || 'iota/sftp-credentials';
+const MYBSS_SECRET_NAME = process.env.SECRET_MYBSS || 'iota/mybss-api-key';
+
+const client = new SecretsManagerClient({
+  region: REGION,
+  ...(ENDPOINT ? { endpoint: ENDPOINT } : {}),
+});
 
 // In-process cache (warm Lambda container will reuse this).
 const _cache = new Map();
@@ -56,7 +64,7 @@ function clearSecretCache() {
  * Expected secret JSON: { host, port, username, password }
  */
 async function getSftpCredentials() {
-  return getSecret('iota/aeris/sftp-credentials');
+  return getSecret(SFTP_SECRET_NAME);
 }
 
 /**
@@ -64,7 +72,7 @@ async function getSftpCredentials() {
  * Expected secret: plain string or { api_key: "..." }
  */
 async function getMyBssApiKey() {
-  const value = await getSecret('iota/mybss/api-key');
+  const value = await getSecret(MYBSS_SECRET_NAME);
   return typeof value === 'object' ? value.api_key : value;
 }
 
