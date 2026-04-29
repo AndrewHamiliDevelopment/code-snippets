@@ -1,0 +1,55 @@
+/**
+ * Send rejected records to the SQS Dead Letter Queue (DLQ).
+ * Python equivalent: python/27_send_to_sqs_dlq.py
+ *
+ * Requires: npm install @aws-sdk/client-sqs
+ */
+
+const { SQSClient, SendMessageCommand } = require('@aws-sdk/client-sqs');
+
+const sqs     = new SQSClient({ region: 'ap-southeast-1' });
+const DLQ_URL = 'https://sqs.ap-southeast-1.amazonaws.com/123456789012/iota-etl-dlq';
+
+/**
+ * Send a single rejected record to the DLQ.
+ * Attaches source tag and rejection reason as message attributes.
+ */
+async function sendToDlq(queueUrl, record, reason, source) {
+  const message = { source, rejection_reason: reason, record };
+
+  await sqs.send(new SendMessageCommand({
+    QueueUrl:          queueUrl,
+    MessageBody:       JSON.stringify(message),
+    MessageAttributes: {
+      source: { StringValue: source, DataType: 'String' },
+      reason: { StringValue: reason, DataType: 'String' },
+    },
+  }));
+}
+
+/**
+ * Send all rejected records to the DLQ.
+ * Returns the count of messages sent.
+ */
+async function sendBatchToDlq(queueUrl, rejectedRecords, source) {
+  for (const record of rejectedRecords) {
+    const reasons   = record.rejectionReasons || ['Unknown rejection'];
+    const reasonStr = Array.isArray(reasons) ? reasons.join('; ') : String(reasons);
+    await sendToDlq(queueUrl, record, reasonStr, source);
+  }
+  return rejectedRecords.length;
+}
+
+// --- run ---
+async function main() {
+  const rejected = [{
+    FA_No: 'FA-999',
+    Amount: '500.00',
+    rejectionReasons: ['FA_No not found in FA-MSISDN lookup: FA-999'],
+  }];
+
+  const count = await sendBatchToDlq(DLQ_URL, rejected, 'iota');
+  console.log(`Sent ${count} record(s) to DLQ.`);
+}
+
+main().catch(console.error);

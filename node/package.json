@@ -1,0 +1,23 @@
+{
+  "name": "iota-etl-snippets-node",
+  "version": "1.0.0",
+  "description": "JavaScript/Node.js ETL snippets for the IoTA B2B ETL Middleware project.",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3":               "^3.0.0",
+    "@aws-sdk/client-ses":              "^3.0.0",
+    "@aws-sdk/client-sqs":              "^3.0.0",
+    "@aws-sdk/client-secrets-manager":  "^3.0.0",
+    "axios":                            "^1.0.0",
+    "better-sqlite3":                   "^9.0.0",
+    "fast-xml-parser":                  "^4.0.0",
+    "ssh2-sftp-client":                 "^9.0.0"
+  },
+  "scripts": {
+    "test":       "node --test test_snippets.js",
+    "test:watch": "node --test --watch test_snippets.js"
+  }
+}
