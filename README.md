@@ -88,6 +88,93 @@ These snippets match the Lambda functions and AWS integrations described in the 
 
 ---
 
+## LocalStack (local AWS emulation)
+
+Part 2 snippets call real AWS services (S3, SQS, Secrets Manager, SES). Use LocalStack to run them locally without touching a real AWS account.
+
+### Prerequisites
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) running
+- [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) (optional, for manual inspection)
+
+### Start LocalStack
+
+```bash
+# from the project root
+docker compose up -d
+```
+
+LocalStack starts on `http://localhost:4566`. The init script `localstack/init/01_setup.sh` runs automatically and creates:
+
+| Resource | Name |
+|----------|------|
+| S3 buckets | `iota-raw-landing-bucket`, `iota-config-bucket`, `iota-billing-dropzone`, `iota-archive-bucket` |
+| SQS queue | `iota-etl-dlq` |
+| Secrets | `iota/sftp-credentials`, `iota/mybss-api-key` |
+| SES identity | `etl-alerts@andrewhamili.com` |
+
+### Run Python snippets against LocalStack
+
+```bash
+cd python/
+
+# Activate virtual environment (one-time setup)
+python3 -m venv .venv
+source .venv/bin/activate        # macOS / Linux
+pip install -r requirements.txt
+
+# Point boto3 at LocalStack
+source ../.env.localstack
+
+# Run any Part 2 snippet
+python 20_s3_read_and_write.py
+```
+
+### Run Node.js snippets against LocalStack
+
+```bash
+cd node/
+
+# Install dependencies (one-time setup, Node 18+ required)
+npm install
+
+# Point AWS SDK at LocalStack (set in your shell before running)
+export AWS_ACCESS_KEY_ID=test
+export AWS_SECRET_ACCESS_KEY=test
+export AWS_DEFAULT_REGION=ap-southeast-1
+export AWS_ENDPOINT_URL=http://localhost:4566
+
+# Run any Part 2 snippet
+node 20_s3_read_and_write.js
+```
+
+Or load all variables at once from `.env.localstack`:
+
+```bash
+export $(grep -v '^#' .env.localstack | xargs)
+```
+
+### Inspect resources with AWS CLI
+
+```bash
+# List S3 buckets
+aws --endpoint-url=http://localhost:4566 s3 ls
+
+# List SQS queues
+aws --endpoint-url=http://localhost:4566 --region ap-southeast-1 sqs list-queues
+
+# List secrets
+aws --endpoint-url=http://localhost:4566 --region ap-southeast-1 secretsmanager list-secrets
+```
+
+### Stop LocalStack
+
+```bash
+docker compose down
+```
+
+---
+
 ## Running the Tests
 
 Use the unit tests to verify each snippet and to learn how each function works interactively.
