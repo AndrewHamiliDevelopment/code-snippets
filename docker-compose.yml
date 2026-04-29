@@ -1,0 +1,23 @@
+services:
+  localstack:
+    image: localstack/localstack:3
+    container_name: iota-localstack
+    ports:
+      - "4566:4566"       # LocalStack unified gateway
+    environment:
+      - SERVICES=s3,sqs,secretsmanager,ses
+      - AWS_DEFAULT_REGION=ap-southeast-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - DEBUG=0
+    volumes:
+      - ./localstack/init:/etc/localstack/init/ready.d   # auto-runs on startup
+      - localstack-data:/var/lib/localstack
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  localstack-data:

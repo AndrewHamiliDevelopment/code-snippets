@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# localstack/init/01_setup.sh
+# Auto-executed by LocalStack when the container is ready.
+# Creates all AWS resources used by the IoTA ETL snippets.
+set -euo pipefail
+
+ENDPOINT="http://localhost:4566"
+REGION="ap-southeast-1"
+ACCOUNT_ID="000000000000"   # LocalStack default
+
+AWS="aws --endpoint-url=$ENDPOINT --region=$REGION"
+
+echo "==> Creating S3 buckets..."
+for bucket in \
+  iota-raw-landing-bucket \
+  iota-config-bucket \
+  iota-billing-dropzone \
+  iota-archive-bucket; do
+  $AWS s3api create-bucket \
+    --bucket "$bucket" \
+    --create-bucket-configuration LocationConstraint=$REGION \
+    2>&1 | grep -v "BucketAlreadyOwnedByYou" || true
+  echo "    bucket: $bucket"
+done
+
+echo "==> Uploading sample config files to iota-config-bucket..."
+$AWS s3 cp /dev/stdin "s3://iota-config-bucket/config/aeris/format.json" \
+  --content-type application/json <<'JSON'
+{
+  "file_type": "CSV",
+  "delimiter": ",",
+  "encoding": "utf-8",
+  "fields": ["Name", "FA_No", "ChargeType", "Amount", "EffectiveDate"]
+}
+JSON
+
+$AWS s3 cp /dev/stdin "s3://iota-config-bucket/config/aeris/field-mapping.json" \
+  --content-type application/json <<'JSON'
+{
+  "FA_No":         "accountNumber",
+  "Amount":        "amount",
+  "EffectiveDate": "effectiveDate",
+  "ChargeType":    "chargeType"
+}
+JSON
+
+echo "==> Creating SQS DLQ..."
+$AWS sqs create-queue \
+  --queue-name iota-etl-dlq \
+  --attributes '{"MessageRetentionPeriod":"1209600"}' \
+  2>&1 | grep -v "QueueAlreadyExists" || true
+
+echo "==> Creating Secrets Manager secrets..."
+# SFTP credentials
+$AWS secretsmanager create-secret \
+  --name "iota/sftp-credentials" \
+  --description "AERIS SFTP credentials" \
+  --secret-string '{"host":"sftp.aeris.example.com","port":22,"username":"aeris_user","password":"s3cr3t!"}' \
+  2>&1 | grep -v "ResourceExistsException" || true
+
+# MyBSS API key
+$AWS secretsmanager create-secret \
+  --name "iota/mybss-api-key" \
+  --description "MyBSS API key" \
+  --secret-string '{"api_key":"local-test-api-key-12345"}' \
+  2>&1 | grep -v "ResourceExistsException" || true
+
+echo "==> Verifying SES sender identity..."
+$AWS ses verify-email-identity \
+  --email-address "etl-alerts@globe.com.ph" \
+  2>&1 || true
+
+echo ""
+echo "LocalStack resources ready:"
+echo "  S3  : iota-raw-landing-bucket, iota-config-bucket, iota-billing-dropzone, iota-archive-bucket"
+echo "  SQS : https://sqs.ap-southeast-1.localhost.localstack.cloud:4566/$ACCOUNT_ID/iota-etl-dlq"
+echo "  SM  : iota/sftp-credentials, iota/mybss-api-key"
+echo "  SES : etl-alerts@globe.com.ph"
