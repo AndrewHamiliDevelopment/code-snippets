@@ -1,11 +1,13 @@
 services:
   localstack:
-    image: localstack/localstack:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: iota-localstack
     ports:
       - "4566:4566"       # LocalStack unified gateway
     environment:
-      - SERVICES=s3,sqs,secretsmanager,ses
+      - SERVICES=s3,sqs,secretsmanager,ses,events
       - AWS_DEFAULT_REGION=ap-southeast-1
       - AWS_ACCESS_KEY_ID=test
       - AWS_SECRET_ACCESS_KEY=test
