@@ -7,10 +7,11 @@ services:
     ports:
       - "4566:4566"       # LocalStack unified gateway
     environment:
-      - SERVICES=s3,sqs,secretsmanager,ses,events
+      - SERVICES=stepfunctions,s3,sqs,secretsmanager,ses,events
       - AWS_DEFAULT_REGION=ap-southeast-1
       - AWS_ACCESS_KEY_ID=test
       - AWS_SECRET_ACCESS_KEY=test
+      - AWS_ENDPOINT_URL=${AWS_ENDPOINT_URL}
       - DEBUG=0
       - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
     volumes:

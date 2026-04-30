@@ -103,9 +103,30 @@ $AWS ses verify-email-identity \
   --email-address "etl-alerts@globe.com.ph" \
   2>&1 || true
 
+echo "==> Creating Step Functions state machine..."
+
+STATE_MACHINE_DEF='{
+  "Comment": "A Hello World example",
+  "StartAt": "HelloWorld",
+  "States": {
+    "HelloWorld": {
+      "Type": "Pass",
+      "Result": "Hello, World!",
+      "End": true
+    }
+  }
+}'
+
+$AWS stepfunctions create-state-machine \
+  --name "iota-etl-hello-world" \
+  --definition "$STATE_MACHINE_DEF" \
+  --role-arn "arn:aws:iam::$ACCOUNT_ID:role/service-role/StepFunctions-LocalStack" \
+  2>&1 | grep -v "StateMachineAlreadyExists" || true
+
 echo ""
 echo "LocalStack resources ready:"
 echo "  S3  : iota-raw-landing-bucket, iota-config-bucket, iota-billing-dropzone, iota-archive-bucket"
 echo "  SQS : https://sqs.ap-southeast-1.localhost.localstack.cloud:4566/$ACCOUNT_ID/iota-etl-dlq"
 echo "  SM  : iota/sftp-credentials, iota/mybss-api-key"
 echo "  SES : etl-alerts@globe.com.ph"
+echo "  SFN : iota-etl-hello-world"

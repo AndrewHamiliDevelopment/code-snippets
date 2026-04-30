@@ -5,3 +5,4 @@ RUN apt update && apt install -y tmux nodejs bash vim build-essential g++ && rm 
 WORKDIR /snippets
 
 COPY snippets .
+RUN cd node && npm install --verbose && cd ../python && python -m pip install -r requirements.txt
