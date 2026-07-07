@@ -1,27 +1,19 @@
 services:
-  localstack:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: iota-localstack
+  ministack:
     ports:
-      - "4566:4566"       # LocalStack unified gateway
-    environment:
-      - SERVICES=stepfunctions,s3,sqs,secretsmanager,ses,events
-      - AWS_DEFAULT_REGION=ap-southeast-1
-      - AWS_ACCESS_KEY_ID=test
-      - AWS_SECRET_ACCESS_KEY=test
-      - AWS_ENDPOINT_URL=${AWS_ENDPOINT_URL}
-      - DEBUG=0
-      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
+      - "4566:4566"
+    image: ministackorg/ministack:latest
+    container_name: code-snippets-ministack
+    restart: unless-stopped
     volumes:
-      - ./localstack/init:/etc/localstack/init/ready.d   # auto-runs on startup
-      - localstack-data:/var/lib/localstack
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      - ./ministack/init-scripts:/etc/localstack/init/ready.d
+      - ./snippets:/snippets
+    environment:
+      SERVICES:              stepfunctions,s3,sqs,secretsmanager,ses,events,iam,kms
+      AWS_DEFAULT_REGION:    ${AWS_REGION}
+      AWS_ACCESS_KEY_ID:     ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      DEBUG: 0
 
 volumes:
   localstack-data:

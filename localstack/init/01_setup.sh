@@ -1,7 +1,4 @@
-#!/usr/bin/env bash
-# localstack/init/01_setup.sh
-# Auto-executed by LocalStack when the container is ready.
-# Creates all AWS resources used by the IoTA ETL snippets.
+
 set -euo pipefail
 
 ENDPOINT="http://localhost:4566"
@@ -21,9 +18,7 @@ for bucket in \
   iota-archive-bucket; do
   $AWS s3api create-bucket \
     --bucket "$bucket" \
-    --create-bucket-configuration LocationConstraint=$REGION \
     2>&1 | grep -v "BucketAlreadyOwnedByYou" || true
-  echo "    bucket: $bucket"
 done
 
 echo "==> Uploading sample config files to iota-config-bucket..."
