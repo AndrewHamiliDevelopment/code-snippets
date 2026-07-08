@@ -16,6 +16,7 @@ services:
       AWS_ENDPOINT_URL: ${AWS_ENDPOINT_URL}
       DEBUG: 0
   stackport:
+    container_name: code-snippets-stackport
     image: davireis/stackport:latest
     environment:
       AWS_ENDPOINT_URL: ${AWS_ENDPOINT_URL}
