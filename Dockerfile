@@ -21,7 +21,10 @@ RUN chmod +x /entrypoint.sh
 WORKDIR /snippets
 
 COPY snippets .
-RUN cd node && npm install --verbose && cd ../python && python -m pip install -r requirements.txt
+RUN --mount=type=cache,target=/root/.npm \
+ cd node && npm install --verbose
+RUN --mount=type=cache,target=/root/.cache/pip \
+    cd ../python && python -m pip install -r requirements.txt
 
 # Expose SSH port
 EXPOSE 22

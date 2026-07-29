@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ENDPOINT="http://localhost:4566"
-REGION="ap-southeast-1"
+REGION=$AWS_DEFAULT_REGION
 ACCOUNT_ID="000000000000"   # LocalStack default
 
 AWS="aws --endpoint-url=$ENDPOINT --region=$REGION"
@@ -15,6 +15,7 @@ for bucket in \
   iota-raw-landing-bucket \
   iota-config-bucket \
   iota-billing-dropzone \
+  sftp-mock-bucket \
   iota-archive-bucket; do
   $AWS s3api create-bucket \
     --bucket "$bucket" \
@@ -118,6 +119,20 @@ $AWS stepfunctions create-state-machine \
   --role-arn "arn:aws:iam::$ACCOUNT_ID:role/service-role/StepFunctions-LocalStack" \
   2>&1 | grep -v "StateMachineAlreadyExists" || true
 
+$AWS events create-event-bus --name sftp-bus
+$AWS s3api put-bucket-notification-configuration --bucket sftp-mock-bucket --notification-configuration '{"EventBridgeConfiguration": {}}'
+
+# 1. Create a debug queue
+$AWS sqs create-queue --queue-name sftp-debug-queue
+
+# 2. Create an EventBridge rule that catches all S3 events
+$AWS events put-rule --name CatchS3Events --event-pattern '{"source": ["aws.s3"]}'
+
+# 3. Route the rule to your debug queue
+$AWS events put-targets --rule CatchS3Events --targets "Id"="1","Arn"="arn:aws:sqs:$REGION:000000000000:sftp-debug-queue"
+
+
+
 echo ""
 echo "LocalStack resources ready:"
 echo "  S3  : iota-raw-landing-bucket, iota-config-bucket, iota-billing-dropzone, iota-archive-bucket"
@@ -125,3 +140,4 @@ echo "  SQS : https://sqs.ap-southeast-1.localhost.localstack.cloud:4566/$ACCOUN
 echo "  SM  : iota/sftp-credentials, iota/mybss-api-key"
 echo "  SES : etl-alerts@globe.com.ph"
 echo "  SFN : iota-etl-hello-world"
+echo "awslocal sqs receive-message --queue-url http://localhost:4566/000000000000/sftp-debug-queue"

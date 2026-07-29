@@ -1,4 +1,24 @@
 services:
+  sftp:
+    platform: linux/amd64
+    container_name: sftp-server
+    build:
+      context: .
+      dockerfile: sftp.Dockerfile
+    ports:
+      - "2222:22"                        # SFTP Port on host
+    # Format: username:password:UID:GID:directory
+    command: sftpuser:password123:1001:1001:upload
+    environment:
+      - AWS_ENDPOINT_URL=${AWS_ENDPOINT_URL}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION}
+    volumes:
+      - "sftp_uploads:/home/sftpuser/upload"
+    depends_on:
+      - ministack
+
   ministack:
     ports:
       - "4566:4566"
@@ -29,3 +49,4 @@ services:
 
 volumes:
   localstack-data:
+  sftp_uploads:
